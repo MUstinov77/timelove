@@ -11,6 +11,7 @@ from backend.app.service.member import MemberService
 from backend.app.service.timeline import TimelineService
 from backend.app.service.timeline_invite import TimelineInviteService
 from backend.app.service.user import UserService
+from backend.app.service.voting import VotingService
 
 
 def get_attachment_service(
@@ -59,6 +60,11 @@ def get_timeline_invite_service(
 ) -> TimelineInviteService:
     return TimelineInviteService(session)
 
+def get_voting_service(
+        session: PostgresSessionDep
+) -> VotingService:
+    return VotingService(session)
+
 
 AttachmentServiceDep = Annotated[AttachmentService, Depends(get_attachment_service)]
 EventServiceDep = Annotated[EventService, Depends(get_event_service)]
@@ -68,3 +74,4 @@ MemberServiceDep = Annotated[MemberService, Depends(get_member_service)]
 TimelineServiceDep = Annotated[TimelineService, Depends(get_timeline_service)]
 TimelineInviteDep = Annotated[TimelineInviteService, Depends(get_timeline_invite_service)]
 UserServiceDep = Annotated[UserService, Depends(get_user_service)]
+VotingServiceDep = Annotated[VotingService, Depends(get_voting_service)]
