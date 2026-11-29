@@ -13,6 +13,7 @@ from backend.app.schema.friend import FriendSummary
 
 router = APIRouter(
     prefix="/friends",
+    tags=["friends"],
 )
 
 @router.get(

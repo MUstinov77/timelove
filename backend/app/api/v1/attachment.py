@@ -21,6 +21,7 @@ from backend.app.shortcuts.event import retrieve_event
 
 router = APIRouter(
     prefix="/attachment",
+    tags=["attachment"],
 )
 
 @router.get(

@@ -17,13 +17,14 @@ from backend.app.schema.event import (
 router = APIRouter(
     prefix="/event",
 )
+event_routes = APIRouter(tags=["event"])
 
 router.include_router(
     attachment_router,
     prefix="/{event_id}",
 )
 
-@router.get(
+@event_routes.get(
     "/",
     response_model=list[EventResponseSchema]
 )
@@ -35,7 +36,7 @@ async def get_events(
     events = await event_service.retrieve_timeline_events(timeline_id)
     return events
 
-@router.post(
+@event_routes.post(
     "/",
     response_model=EventResponseSchema,
 )
@@ -53,7 +54,7 @@ async def create_event(
     return event
 
 
-@router.get(
+@event_routes.get(
     "/{event_id}",
     response_model=EventResponseSchema,
 )
@@ -69,7 +70,7 @@ async def get_event(
     return event
 
 
-@router.patch(
+@event_routes.patch(
     "/{event_id}",
     response_model=EventResponseSchema
 )
@@ -87,7 +88,7 @@ async def update_event(
     return event
 
 
-@router.delete("/{event_id}")
+@event_routes.delete("/{event_id}")
 async def delete_event(
         timeline_id: int,
         event_id: int,
@@ -99,3 +100,6 @@ async def delete_event(
         raise NotFoundException
     await event_service.delete(event.id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+router.include_router(event_routes)

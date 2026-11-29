@@ -9,7 +9,7 @@ api_router.include_router(friends.router)
 api_router.include_router(timeline.router)
 
 
-@api_router.get("/")
+@api_router.get("/", tags=["health"])
 async def health_check():
     return {"status": "ok"}
 

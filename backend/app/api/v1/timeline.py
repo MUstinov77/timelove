@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Response, status
 
 from backend.app.api.v1.event import router as event_router
+from backend.app.api.v1.voting import router as voting_router
 from backend.app.core.enum.permission import MemberPermission
 from backend.app.core.exceptions import NotFoundException
 from backend.app.dependencies.auth import AuthUserDep, authenticate_user
@@ -22,14 +23,20 @@ router = APIRouter(
         Depends(authenticate_user),
     )
 )
+timeline_routes = APIRouter(tags=["timeline"])
 
 router.include_router(
     event_router,
     prefix="/{timeline_id}"
 )
 
+router.include_router(
+    voting_router,
+    prefix="/{timeline_id}"
+)
 
-@router.get(
+
+@timeline_routes.get(
     "/",
     response_model=list[TimelineResponseSchema]
 )
@@ -41,7 +48,7 @@ async def get_my_timelines(
     return timelines
 
 
-@router.post(
+@timeline_routes.post(
     "/",
     response_model=TimelineResponseSchema,
     status_code=status.HTTP_201_CREATED,
@@ -59,7 +66,7 @@ async def create_timeline(
     )
 
 # add some logic to acceptable invite(create invite instance)
-@router.post(
+@timeline_routes.post(
     "/{timeline_id}/invite"
 )
 async def invite_user_to_timeline(
@@ -77,7 +84,7 @@ async def invite_user_to_timeline(
     return {"message": "User invited to timeline"}
 
 
-@router.get(
+@timeline_routes.get(
     "/{timeline_id}",
     response_model=TimelineResponseSchema
 )
@@ -93,7 +100,7 @@ async def get_timeline(
     return timeline
 
 
-@router.patch(
+@timeline_routes.patch(
     "/{timeline_id}",
     response_model=TimelineResponseSchema,
 )
@@ -113,7 +120,7 @@ async def update_timeline(
     )
 
 
-@router.delete(
+@timeline_routes.delete(
     "/{timeline_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
@@ -126,3 +133,6 @@ async def delete_timeline(
     if not timeline:
         raise NotFoundException
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+router.include_router(timeline_routes)
