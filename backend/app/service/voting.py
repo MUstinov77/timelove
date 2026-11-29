@@ -1,7 +1,13 @@
+from uuid import UUID
+
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.exc import SQLAlchemyError
 
+from backend.app.core.enum.permission import MemberPermission
+from backend.app.core.exceptions import PermissionException
+from backend.app.model import TimelineMembers, Voting, VotingOption
+
 from .base import BaseService
-from backend.app.model import Voting, VotingOption, Vote
 
 
 class VotingService(BaseService):
@@ -24,3 +30,20 @@ class VotingService(BaseService):
             return voting
         except SQLAlchemyError:
             raise
+
+    async def close_voting(
+        self,
+        timeline_id: int,
+        voting_id: UUID
+    ) -> Voting | None:
+        query = (
+            update(self.model)
+            .where(
+                self.model.id == voting_id,
+                self.model.timeline_id == timeline_id,
+            )
+            .values(closed_at=func.current_timestamp())
+            .returning(self.model)
+        )
+        result = await self.session.execute(query)
+        return result.scalar_one_or_none()

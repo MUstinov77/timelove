@@ -3,12 +3,13 @@ from uuid import UUID
 from fastapi import APIRouter, status
 from backend.app.core.exceptions import NotFoundException
 from backend.app.dependencies.auth import AuthUserDep
-from backend.app.dependencies.permission import MemberPermissionDep
+from backend.app.dependencies.permission import MemberPermissionDep, ModeratorPermissionDep
 from backend.app.dependencies.service import VotingServiceDep
 from backend.app.schema.voting import VotingCreateSchema, VotingResponseSchema
 
 router = APIRouter(
     prefix="/voting",
+    tags=["voting"],
 )
 
 @router.post(
@@ -21,7 +22,7 @@ async def create_voting(
         voting_data: VotingCreateSchema,
         voting_service: VotingServiceDep,
         user_id: AuthUserDep,
-        _member_permission: MemberPermissionDep
+        _moderator_permission: ModeratorPermissionDep
 ):
     voting_create_data = voting_data.model_dump()
     voting_create_data["timeline_id"] = timeline_id
@@ -32,12 +33,20 @@ async def create_voting(
     return voting
 
 
-@router.post("/{voting_id}/close")
+@router.post(
+    "/{voting_id}/close",
+    response_model=VotingResponseSchema
+)
 async def close_voting(
+        timeline_id: int,
         voting_id: UUID,
         voting_service: VotingServiceDep,
+        _moderator_permission: ModeratorPermissionDep
 ):
-    pass
+    closed_voting = await voting_service.close_voting(timeline_id, voting_id)
+    if not closed_voting:
+        raise NotFoundException
+    return closed_voting
 
 
 @router.post("/{voting_id}/vote")
