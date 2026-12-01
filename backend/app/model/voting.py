@@ -2,9 +2,10 @@ from datetime import datetime
 from uuid import UUID, uuid7
 
 from sqlalchemy import DateTime, ForeignKey, String, Text, Uuid, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base
+from .voting_option import VotingOption
 
 
 class Voting(Base):
@@ -24,3 +25,8 @@ class Voting(Base):
     )
     ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    options: Mapped[list[VotingOption]] = relationship(
+        order_by=VotingOption.position,
+        lazy="raise",
+        passive_deletes="all",
+    )

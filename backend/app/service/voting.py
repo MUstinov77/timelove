@@ -2,9 +2,10 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, select, update, delete
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import selectinload
 
 from backend.app.model import Vote, Voting, VotingOption
 
@@ -94,16 +95,16 @@ class VotingService(BaseService):
         await self.session.commit()
         return user_vote
 
-    async def retrieve_voting(self, timeline_id: int, voting_id: UUID):
+    async def retrieve_voting(self, timeline_id: int, voting_id: UUID) -> Voting | None:
         query = (
             select(self.model)
             .where(
                 self.model.id == voting_id,
                 self.model.timeline_id == timeline_id,
             )
+            .options(selectinload(self.model.options))
         )
-        result = await self.session.scalar(query)
-        return result
+        return await self.session.scalar(query)
 
     async def delete_voting(self, timeline_id: int, voting_id: UUID):
         try:

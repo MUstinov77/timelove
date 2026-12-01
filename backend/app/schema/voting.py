@@ -26,6 +26,9 @@ class VotingCreateSchema(BaseModel):
 class VotingOption(BaseModel):
     text: NonBlancText
 
+class VotingOptionResponseSchema(VotingOption):
+    id: UUID
+
 
 class VotingResponseSchema(BaseModel):
 
@@ -55,3 +58,8 @@ class VoteResponseSchema(BaseModel):
     voter_id: UUID
     option_id: UUID
     created_at: datetime
+
+
+class VotingWithOptionsResponseSchema(VotingResponseSchema):
+
+    options: list[VotingOptionResponseSchema]

@@ -5,7 +5,8 @@ from backend.app.core.exceptions import NotFoundException
 from backend.app.dependencies.auth import AuthUserDep
 from backend.app.dependencies.permission import MemberPermissionDep, ModeratorPermissionDep
 from backend.app.dependencies.service import VotingServiceDep
-from backend.app.schema.voting import VotingCreateSchema, VotingResponseSchema, VoteResponseSchema, VotingOption
+from backend.app.schema.voting import VotingCreateSchema, VotingResponseSchema, VoteResponseSchema, VotingOption, \
+    VotingWithOptionsResponseSchema
 
 router = APIRouter(
     prefix="/voting",
@@ -69,7 +70,7 @@ async def create_user_vote(
 
 @router.get(
     "/{voting_id}",
-    response_model=VotingResponseSchema
+    response_model=VotingWithOptionsResponseSchema
 )
 async def get_voting(
         timeline_id: int,
