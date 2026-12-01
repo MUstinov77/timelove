@@ -5,7 +5,7 @@ from backend.app.core.exceptions import NotFoundException
 from backend.app.dependencies.auth import AuthUserDep
 from backend.app.dependencies.permission import MemberPermissionDep, ModeratorPermissionDep
 from backend.app.dependencies.service import VotingServiceDep
-from backend.app.schema.voting import VotingCreateSchema, VotingResponseSchema, VoteResponseSchema
+from backend.app.schema.voting import VotingCreateSchema, VotingResponseSchema, VoteResponseSchema, VotingOption
 
 router = APIRouter(
     prefix="/voting",
@@ -87,7 +87,15 @@ async def get_voting(
 
 @router.delete("/{voting_id}")
 async def delete_voting(
+        timeline_id: int,
         voting_id: UUID,
         voting_service: VotingServiceDep,
+        _moderator_permission: ModeratorPermissionDep
 ):
-    pass
+    deleted_voting = await voting_service.delete_voting(
+        timeline_id,
+        voting_id
+    )
+    if not deleted_voting:
+        raise NotFoundException
+    return {"message": "Voting deleted"}

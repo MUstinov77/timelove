@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select, update, delete
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -104,3 +104,21 @@ class VotingService(BaseService):
         )
         result = await self.session.scalar(query)
         return result
+
+    async def delete_voting(self, timeline_id: int, voting_id: UUID):
+        try:
+            query = (
+                delete(self.model)
+                .where(
+                    self.model.id == voting_id,
+                    self.model.timeline_id == timeline_id
+                )
+                .returning(self.model.id)
+            )
+            result = await self.session.scalar(query)
+            await self.session.commit()
+        except SQLAlchemyError:
+            await self.session.rollback()
+            return None
+        return result
+
