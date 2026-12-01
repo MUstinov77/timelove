@@ -5,7 +5,7 @@ from backend.app.core.exceptions import NotFoundException
 from backend.app.dependencies.auth import AuthUserDep
 from backend.app.dependencies.permission import MemberPermissionDep, ModeratorPermissionDep
 from backend.app.dependencies.service import VotingServiceDep
-from backend.app.schema.voting import VotingCreateSchema, VotingResponseSchema
+from backend.app.schema.voting import VotingCreateSchema, VotingResponseSchema, VoteResponseSchema
 
 router = APIRouter(
     prefix="/voting",
@@ -49,12 +49,22 @@ async def close_voting(
     return closed_voting
 
 
-@router.post("/{voting_id}/vote")
+@router.post(
+    "/{voting_id}/vote/{voting_option_id}",
+    response_model=VoteResponseSchema
+)
 async def create_user_vote(
+        timeline_id: int,
         voting_id: UUID,
-        voting_service: VotingServiceDep
+        voting_option_id: UUID,
+        voting_service: VotingServiceDep,
+        user_id: AuthUserDep,
+        _member_permission: MemberPermissionDep
 ):
-    pass
+    user_vote = await voting_service.make_vote(timeline_id, voting_id, voting_option_id, user_id)
+    if not user_vote:
+        raise NotFoundException
+    return user_vote
 
 
 @router.get("/{voting_id}")

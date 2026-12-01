@@ -49,3 +49,9 @@ class VotingResponseSchema(BaseModel):
         if deadline.utcoffset() is None:
             deadline = deadline.replace(tzinfo=UTC)
         return deadline > datetime.now(UTC)
+
+class VoteResponseSchema(BaseModel):
+    voting_id: UUID
+    voter_id: UUID
+    option_id: UUID
+    created_at: datetime
