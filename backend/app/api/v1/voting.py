@@ -67,12 +67,23 @@ async def create_user_vote(
     return user_vote
 
 
-@router.get("/{voting_id}")
+@router.get(
+    "/{voting_id}",
+    response_model=VotingResponseSchema
+)
 async def get_voting(
+        timeline_id: int,
         voting_id: UUID,
-        voting_service: VotingServiceDep
+        voting_service: VotingServiceDep,
+        _member_permission: MemberPermissionDep
 ):
-    pass
+    voting = await voting_service.retrieve_voting(
+        timeline_id,
+        voting_id
+    )
+    if not voting:
+        raise NotFoundException
+    return voting
 
 @router.delete("/{voting_id}")
 async def delete_voting(

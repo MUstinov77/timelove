@@ -93,3 +93,14 @@ class VotingService(BaseService):
 
         await self.session.commit()
         return user_vote
+
+    async def retrieve_voting(self, timeline_id: int, voting_id: UUID):
+        query = (
+            select(self.model)
+            .where(
+                self.model.id == voting_id,
+                self.model.timeline_id == timeline_id,
+            )
+        )
+        result = await self.session.scalar(query)
+        return result
