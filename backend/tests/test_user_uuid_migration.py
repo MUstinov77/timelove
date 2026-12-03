@@ -15,7 +15,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from backend.app.core.configuration import settings
-from backend.app.model.user import User
+from backend.app.model import User
 
 migration = importlib.import_module(
     "migrations.versions.1737beee2e22_convert_user_ids_to_uuid"

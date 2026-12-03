@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse
 
 from backend.app.core.enum.permission import MemberPermission
 from backend.app.core.exceptions import NotFoundException
-from backend.app.core.utils.attachment import get_attachment_path
+from backend.app.core.utils.attachment import MAX_FILE_SIZE, get_attachment_path
 from backend.app.dependencies.permission import (
     MemberPermissionDep,
     ModeratorPermissionDep,
@@ -18,6 +18,8 @@ from backend.app.schema.attachment import (
     AttachmentResponseSchema,
 )
 from backend.app.shortcuts.event import retrieve_event
+
+MAX_MULTIPART_BODY_SIZE = MAX_FILE_SIZE + 2 * 1024 * 1024
 
 router = APIRouter(
     prefix="/attachment",
@@ -39,7 +41,9 @@ async def get_attachments(
 
 @router.post(
     "/",
+    max_body_size=MAX_MULTIPART_BODY_SIZE,
     response_model=AttachmentResponseSchema,
+    responses={413: {"description": "Attachment or multipart body exceeds the size limit"}},
 )
 async def create_attachment(
         attachment_service: AttachmentServiceDep,
