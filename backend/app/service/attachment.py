@@ -16,7 +16,7 @@ class AttachmentService(BaseService):
     model = Attachment
 
     async def create_attachment(self, file: UploadFile, request_data: dict) -> Attachment:
-        attachment_create_data, file_path = prepare_attachment_create_data(file)
+        attachment_create_data, file_path = await prepare_attachment_create_data(file)
         await write_attachment_chunked(file, file_path)
 
         attachment = self.model(**request_data, **attachment_create_data)

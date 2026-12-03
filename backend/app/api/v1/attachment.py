@@ -43,7 +43,7 @@ async def get_attachments(
     "/",
     max_body_size=MAX_MULTIPART_BODY_SIZE,
     response_model=AttachmentResponseSchema,
-    responses={413: {"description": "Attachment or multipart body exceeds the size limit"}},
+    responses={413: {"description": "Attachment, multipart body, or image pixel count exceeds the limit"}},
 )
 async def create_attachment(
         attachment_service: AttachmentServiceDep,
@@ -89,7 +89,7 @@ async def update_attachment(
         attachment_id: int,
         update_data: AttachmentCreateSchema,
         attachment_service: AttachmentServiceDep,
-        _moder_permission: MemberPermissionDep
+        _moder_permission: ModeratorPermissionDep
 ):
     attachment = await attachment_service.update_attachment(
         timeline_id,

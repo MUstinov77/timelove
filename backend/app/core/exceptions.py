@@ -28,8 +28,16 @@ class UnsupportedMediaTypeException(HTTPException):
 
 class FileTooLargeException(HTTPException):
 
-    def __init__(self):
+    def __init__(self, detail: str = "File is too large"):
         super().__init__(
             status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-            detail="File is too large"
+            detail=detail
+        )
+
+class EmptyFileException(HTTPException):
+
+    def __init__(self):
+        super().__init__(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="File is empty"
         )
