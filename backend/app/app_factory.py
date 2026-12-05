@@ -1,6 +1,6 @@
-import os
 from contextlib import asynccontextmanager
 
+import anyio
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.errors import ServerErrorMiddleware
@@ -9,6 +9,7 @@ from backend.app.api.v1 import api_router
 from backend.app.core.configuration import get_settings
 from backend.app.core.datastore import destroy_db, init_db
 from backend.app.core.exception.handlers import internal_server_error
+from backend.app.service.attachment_cleanup import run_attachment_cleanup
 
 settings = get_settings()
 
@@ -16,12 +17,13 @@ settings = get_settings()
 async def lifespan(app: FastAPI):
     await init_db()
     try:
-        os.mkdir(settings.ATTACHMENTS_DIRECTORY_PATH)
-    except FileExistsError:
-        print("Attachments directory already exists")
-
-    try:
-        yield
+        await anyio.Path(settings.ATTACHMENTS_DIRECTORY_PATH).mkdir(parents=True, exist_ok=True)
+        async with anyio.create_task_group() as tasks:
+            tasks.start_soon(run_attachment_cleanup)
+            try:
+                yield
+            finally:
+                tasks.cancel_scope.cancel()
     finally:
         await destroy_db()
 
