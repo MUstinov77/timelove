@@ -3,7 +3,6 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import SQLAlchemyError
 
 from backend.app.core.utils.attachment import (
-    get_attachment_path,
     prepare_attachment_create_data,
     write_attachment_chunked,
 )
@@ -44,8 +43,6 @@ class AttachmentService(BaseService):
             return None
 
         await self.session.commit()
-        # remove file only after commit: a missing file is better than a row without one
-        await get_attachment_path(attachment.storage_key).unlink(missing_ok=True)
         return attachment
 
     async def retrieve_event_attachments(

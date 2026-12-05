@@ -1,4 +1,5 @@
 from .attachment import Attachment
+from .attachment_cleanup import AttachmentCleanupJob
 from .base import Base
 from .event import Event
 from .friend_request import FriendRequest
@@ -13,6 +14,7 @@ from .voting_option import VotingOption
 
 __all__ = (
     "Attachment",
+    "AttachmentCleanupJob",
     "Base",
     "Event",
     "FriendRequest",
